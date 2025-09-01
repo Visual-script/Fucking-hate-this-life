@@ -1,0 +1,106 @@
+--// Services
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+--// ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+--// Background Blur
+local blur = Instance.new("BlurEffect")
+blur.Size = 15
+blur.Parent = game:GetService("Lighting")
+
+--// Semi-transparent background
+local bgOverlay = Instance.new("Frame")
+bgOverlay.Size = UDim2.new(1,0,1,0)
+bgOverlay.BackgroundColor3 = Color3.fromRGB(120,0,0)
+bgOverlay.BackgroundTransparency = 0.3
+bgOverlay.BorderSizePixel = 0
+bgOverlay.Parent = screenGui
+
+--// Centered Box
+local box = Instance.new("Frame")
+box.Size = UDim2.new(0.6,0,0.6,0) -- not fullscreen
+box.Position = UDim2.new(0.2,0,0.2,0)
+box.BackgroundColor3 = Color3.fromRGB(40,0,0)
+box.BackgroundTransparency = 0.15
+box.BorderSizePixel = 2
+box.BorderColor3 = Color3.fromRGB(255,50,50)
+box.Parent = screenGui
+
+--// Title (Speed X Hub)
+local hubTitle = Instance.new("TextLabel")
+hubTitle.Size = UDim2.new(1,0,0.12,0)
+hubTitle.Position = UDim2.new(0,0,0,0)
+hubTitle.Text = "Speed X Hub"
+hubTitle.TextScaled = true
+hubTitle.TextColor3 = Color3.fromRGB(255,0,0)
+hubTitle.BackgroundTransparency = 1
+hubTitle.Font = Enum.Font.GothamBlack
+hubTitle.TextStrokeTransparency = 0.2
+hubTitle.Parent = box
+
+--// Loading Text
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1,0,0.1,0)
+textLabel.Position = UDim2.new(0,0,0.25,0)
+textLabel.Text = "Loading... 0%"
+textLabel.TextScaled = true
+textLabel.TextColor3 = Color3.fromRGB(255,255,255)
+textLabel.BackgroundTransparency = 1
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.Parent = box
+
+--// Extra Wait Label
+local waitLabel = Instance.new("TextLabel")
+waitLabel.Size = UDim2.new(1,0,0.12,0)
+waitLabel.Position = UDim2.new(0,0,0.35,0)
+waitLabel.Text = "Wait 2 min – Checking all data..."
+waitLabel.TextScaled = true
+waitLabel.TextColor3 = Color3.fromRGB(255,200,200)
+waitLabel.BackgroundTransparency = 1
+waitLabel.Font = Enum.Font.GothamBold
+waitLabel.TextStrokeTransparency = 0.3
+waitLabel.Parent = box
+
+--// Progress Bar Container
+local barContainer = Instance.new("Frame")
+barContainer.Size = UDim2.new(0.8,0,0.07,0)
+barContainer.Position = UDim2.new(0.1,0,0.5,0)
+barContainer.BackgroundColor3 = Color3.fromRGB(70,0,0)
+barContainer.BorderSizePixel = 0
+barContainer.Parent = box
+
+--// Progress Bar Fill
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = Color3.fromRGB(255,0,0)
+barFill.BorderSizePixel = 0
+barFill.Parent = barContainer
+
+--// Tween Service
+local TweenService = game:GetService("TweenService")
+
+-- Total loading time = 2 minutes = 120 seconds
+local totalTime = 120
+local steps = 100
+local waitPerStep = totalTime / steps -- 1.2 sec per %
+
+-- Simulate loading progress
+for i = 1,100 do
+	task.wait(waitPerStep)
+	barFill:TweenSize(UDim2.new(i/100,0,1,0),"Out","Quad",0.5,true)
+	textLabel.Text = "Loading... " .. i .. "%"
+end
+
+-- Fade out when finished
+local fadeTween = TweenService:Create(box, TweenInfo.new(1), {BackgroundTransparency = 1})
+fadeTween:Play()
+fadeTween.Completed:Wait()
+
+screenGui:Destroy()
+blur:Destroy()
